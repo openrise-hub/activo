@@ -6,6 +6,8 @@ import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { getAppEnvStatus, type AppEnvStatus } from "@/lib/env";
+import { PreferencesProvider } from "@/lib/preferences/context";
+import { WorkspaceProvider } from "@/lib/workspace/store";
 
 const EnvStatusContext = createContext<AppEnvStatus>({
   kind: "missing",
@@ -30,11 +32,19 @@ export function AppProviders({ children }: AppProvidersProps) {
     [envStatus]
   );
 
+  const innerTree = (
+    <PreferencesProvider>
+      <WorkspaceProvider>
+        <OverlayHost />
+        {children}
+      </WorkspaceProvider>
+    </PreferencesProvider>
+  );
+
   if (envStatus.kind === "missing" || convexClient === null) {
     return (
       <EnvStatusContext.Provider value={envStatus}>
-        <OverlayHost />
-        {children}
+        {innerTree}
       </EnvStatusContext.Provider>
     );
   }
@@ -43,8 +53,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     <EnvStatusContext.Provider value={envStatus}>
       <ClerkProvider publishableKey={envStatus.clerkPublishableKey}>
         <ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
-          <OverlayHost />
-          {children}
+          {innerTree}
         </ConvexProviderWithClerk>
       </ClerkProvider>
     </EnvStatusContext.Provider>
