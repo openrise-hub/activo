@@ -1,5 +1,9 @@
 # Activo
 
+
+https://github.com/user-attachments/assets/c1a3316c-6251-4083-9f33-d554ef9719da
+
+
 Lightweight, multi-tenant, offline-first inventory and invoicing PWA built for neighborhood shops, community co-ops, food pantries, and small local businesses.
 
 ## Features
