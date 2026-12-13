@@ -7,6 +7,7 @@ import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { getAppEnvStatus, type AppEnvStatus } from "@/lib/env";
 import { PreferencesProvider } from "@/lib/preferences/context";
+import { InventoryProvider } from "@/lib/workspace/inventory-store";
 import { WorkspaceProvider } from "@/lib/workspace/store";
 
 const EnvStatusContext = createContext<AppEnvStatus>({
@@ -35,8 +36,10 @@ export function AppProviders({ children }: AppProvidersProps) {
   const innerTree = (
     <PreferencesProvider>
       <WorkspaceProvider>
-        <OverlayHost />
-        {children}
+        <InventoryProvider>
+          <OverlayHost />
+          {children}
+        </InventoryProvider>
       </WorkspaceProvider>
     </PreferencesProvider>
   );
