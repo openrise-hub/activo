@@ -1,152 +1,110 @@
-import { Button } from "@ui-sdk/react/button";
-import { CheckCircle2, KeyRound, Layers, ShieldCheck, WifiOff } from "lucide-react";
-import Link from "next/link";
-import { getAppEnvStatus, type AppEnvStatus } from "@/lib/env";
+"use client";
 
-const CORE_CAPABILITIES = [
-  {
-    id: "rls",
-    icon: ShieldCheck,
-    title: "Tenant Isolation",
-    summary: "Every query and mutation verifies membership and workspace ownership.",
-  },
-  {
-    id: "fifo",
-    icon: Layers,
-    title: "Atomic FIFO Lots",
-    summary: "Integer-cent valuation with oldest-lot consumption and exact COGS.",
-  },
-  {
-    id: "offline",
-    icon: WifiOff,
-    title: "Offline-Ready Ledger",
-    summary: "Built to stay responsive on budget phones and intermittent networks.",
-  },
+import { ArrowLeftRight, FileText, Package, Settings, Users } from "lucide-react";
+import Link from "next/link";
+import { OnboardingScreen } from "@/components/company/onboarding-screen";
+import { AppShell } from "@/components/shell/app-shell";
+import { usePreferences } from "@/lib/preferences/context";
+import { useWorkspace } from "@/lib/workspace/store";
+
+const SHORTCUTS = [
+  { href: "/items", key: "items", icon: Package },
+  { href: "/stock", key: "stock", icon: ArrowLeftRight },
+  { href: "/invoices", key: "invoices", icon: FileText },
+  { href: "/clients", key: "clients", icon: Users },
 ] as const;
 
-function EnvironmentStatusPanel({ envStatus }: { readonly envStatus: AppEnvStatus }) {
-  if (envStatus.kind === "ready") {
+function WorkspaceOverview() {
+  const { messages } = usePreferences();
+  const { hydrated, activeCompany, activeMembers } = useWorkspace();
+
+  if (!hydrated) {
     return (
-      <section aria-labelledby="ready-heading" className="activo-card mt-10 p-5 sm:p-6">
-        <div className="flex items-center gap-2.5 text-[var(--status-success)]">
-          <CheckCircle2 aria-hidden="true" className="h-5 w-5" />
-          <h2 id="ready-heading" className="text-base font-semibold">
-            Clerk &amp; Convex Configuration Active
-          </h2>
-        </div>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Sign in to access your community inventory workspace.
-        </p>
-      </section>
+      <div className="activo-card p-6 text-sm text-[var(--text-secondary)]">
+        Loading…
+      </div>
     );
   }
 
+  if (activeCompany === null) {
+    return <OnboardingScreen redirectToHome={false} />;
+  }
+
   return (
-    <section aria-labelledby="setup-heading" className="activo-card mt-10 p-5 sm:p-6">
-      <div className="flex items-start gap-3">
-        <KeyRound
-          aria-hidden="true"
-          className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-primary)]"
-        />
-        <div className="min-w-0 flex-1">
-          <h2 id="setup-heading" className="text-base font-semibold tracking-tight">
-            Finish Local Environment Setup
-          </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Copy <code className="font-mono text-xs">.env.example</code> to{" "}
-            <code className="font-mono text-xs">.env.local</code> and add the
-            required Clerk and Convex variables below.
+    <section aria-labelledby="workspace-overview-title" className="space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-secondary)]">
+            {activeCompany.currency} · Tax {(activeCompany.defaultTaxRateBps / 100).toFixed(2)}%
           </p>
-          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-            {envStatus.missingKeys.map((key) => (
-              <li
-                key={key}
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 font-mono text-xs"
-              >
-                {key}
-              </li>
-            ))}
-          </ul>
+          <h1
+            id="workspace-overview-title"
+            className="mt-1 text-2xl font-semibold tracking-tight text-balance"
+          >
+            {activeCompany.name}
+          </h1>
         </div>
+        <Link href="/settings" className="activo-btn-secondary">
+          <Settings aria-hidden="true" className="h-4 w-4" />
+          <span>{messages.nav.settings}</span>
+        </Link>
+      </header>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <article className="activo-card p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+            {messages.onboarding.currencyLabel}
+          </p>
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums">
+            {activeCompany.currency}
+          </p>
+        </article>
+        <article className="activo-card p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+            {messages.onboarding.thresholdLabel}
+          </p>
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums">
+            {activeCompany.defaultLowStockThreshold}
+          </p>
+        </article>
+        <article className="activo-card p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+            {messages.settings.membersHeading}
+          </p>
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums">
+            {activeMembers.length}
+          </p>
+        </article>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {SHORTCUTS.map((entry) => {
+          const Icon = entry.icon;
+          return (
+            <Link
+              key={entry.key}
+              href={entry.href}
+              className="activo-card activo-focusable flex items-center gap-3 p-4 transition-transform duration-150 ease-[var(--ease-out)] hover:-translate-y-0.5"
+            >
+              <span
+                aria-hidden="true"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-soft-ink)]"
+              >
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="text-sm font-semibold">{messages.nav[entry.key]}</span>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
 }
 
-function CapabilityGrid() {
-  return (
-    <section aria-label="Core capabilities" className="mt-8 grid gap-4 sm:grid-cols-3">
-      {CORE_CAPABILITIES.map((item) => {
-        const Icon = item.icon;
-        return (
-          <article key={item.id} className="activo-card p-5">
-            <Icon
-              aria-hidden="true"
-              className="h-5 w-5 text-[var(--accent-primary)]"
-            />
-            <h2 className="mt-3 text-sm font-semibold">{item.title}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-              {item.summary}
-            </p>
-          </article>
-        );
-      })}
-    </section>
-  );
-}
-
 export default function HomePage() {
-  const envStatus = getAppEnvStatus();
-
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col justify-center px-5 py-12 sm:px-8">
-      <header className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-primary)] font-mono text-sm font-bold text-[var(--accent-primary-ink)]"
-          >
-            AC
-          </span>
-          <div>
-            <p className="text-base font-semibold tracking-tight" translate="no">
-              Activo
-            </p>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Community Inventory &amp; Invoicing
-            </p>
-          </div>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-[var(--accent-primary)]"
-          />
-          {envStatus.kind === "ready" ? "Connected" : "Local Setup"}
-        </span>
-      </header>
-
-      <section className="mt-10">
-        <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Lightweight inventory and invoicing for neighborhood shops and co-ops.
-        </h1>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[var(--text-secondary)]">
-          Track FIFO stock layers, manage local clients, and issue clean
-          printable receipts with multi-tenant security.
-        </p>
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Button render={<Link href="/sign-in" />} className="activo-btn-primary">
-            <span>Sign In</span>
-          </Button>
-          <Button render={<Link href="/sign-up" />} className="activo-btn-secondary">
-            <span>Create Account</span>
-          </Button>
-        </div>
-      </section>
-
-      <EnvironmentStatusPanel envStatus={envStatus} />
-      <CapabilityGrid />
-    </main>
+    <AppShell>
+      <WorkspaceOverview />
+    </AppShell>
   );
 }
