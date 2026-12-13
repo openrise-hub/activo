@@ -1,0 +1,6 @@
+minimumReleaseAgeExclude:
+  - lucide-react@1.91.0
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
