@@ -7,6 +7,7 @@ import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { getAppEnvStatus, type AppEnvStatus } from "@/lib/env";
 import { PreferencesProvider } from "@/lib/preferences/context";
+import { BillingProvider } from "@/lib/workspace/billing-store";
 import { InventoryProvider } from "@/lib/workspace/inventory-store";
 import { WorkspaceProvider } from "@/lib/workspace/store";
 
@@ -37,8 +38,10 @@ export function AppProviders({ children }: AppProvidersProps) {
     <PreferencesProvider>
       <WorkspaceProvider>
         <InventoryProvider>
-          <OverlayHost />
-          {children}
+          <BillingProvider>
+            <OverlayHost />
+            {children}
+          </BillingProvider>
         </InventoryProvider>
       </WorkspaceProvider>
     </PreferencesProvider>
