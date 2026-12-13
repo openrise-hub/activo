@@ -1,0 +1,191 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+:root {
+  --bg-canvas: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efebe3;
+  --bg-elevated: #ffffff;
+  --text-primary: #161a18;
+  --text-secondary: #4c5650;
+  --text-muted: #5d6861;
+  --border-subtle: #e2dcd0;
+  --border-strong: #c9c1b2;
+  --accent-primary: #14533c;
+  --accent-primary-hover: #0e3d2b;
+  --accent-primary-ink: #ffffff;
+  --accent-soft: #e3f1eb;
+  --accent-soft-ink: #114532;
+  --status-success: #166534;
+  --status-success-bg: #dcfce7;
+  --status-warning: #92400e;
+  --status-warning-bg: #fef3c7;
+  --status-danger: #991b1b;
+  --status-danger-bg: #fee2e2;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --ui-background: var(--bg-surface);
+  --ui-foreground: var(--text-primary);
+  --ui-muted: var(--bg-subtle);
+  --ui-muted-foreground: var(--text-secondary);
+  --ui-border: var(--border-subtle);
+  --ui-input: var(--border-strong);
+  --ui-primary: var(--accent-primary);
+  --ui-primary-foreground: var(--accent-primary-ink);
+  --ui-destructive: var(--status-danger);
+  --ui-ring: var(--accent-primary);
+  --ui-ring-border: var(--accent-primary);
+  --ui-radius: 0.625rem;
+  --ui-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg-canvas: #101412;
+  --bg-surface: #171c19;
+  --bg-subtle: #202723;
+  --bg-elevated: #1e2521;
+  --text-primary: #f2f5f3;
+  --text-secondary: #b2beb7;
+  --text-muted: #9aa8a0;
+  --border-subtle: #2a332e;
+  --border-strong: #3d4a43;
+  --accent-primary: #2ca676;
+  --accent-primary-hover: #248f65;
+  --accent-primary-ink: #071911;
+  --accent-soft: #143226;
+  --accent-soft-ink: #9be8c7;
+  --status-success: #86efac;
+  --status-success-bg: #133522;
+  --status-warning: #fcd34d;
+  --status-warning-bg: #3b2808;
+  --status-danger: #fca5a5;
+  --status-danger-bg: #3f1515;
+  color-scheme: dark;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--ui-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.activo-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.625rem;
+  border: 1px solid transparent;
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activo-btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-primary-hover);
+  }
+}
+
+.activo-btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.activo-btn-primary:focus-visible,
+.activo-btn-secondary:focus-visible,
+.activo-focusable:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.activo-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activo-btn-secondary:hover:not(:disabled) {
+    background-color: var(--bg-subtle);
+  }
+}
+
+.activo-btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.activo-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}
