@@ -192,4 +192,32 @@ textarea {
   .no-print {
     display: none !important;
   }
+
+  body:has(.receipt-sheet) * {
+    visibility: hidden;
+  }
+
+  body:has(.receipt-sheet) .receipt-sheet,
+  body:has(.receipt-sheet) .receipt-sheet * {
+    visibility: visible;
+  }
+
+  body:has(.receipt-sheet) .receipt-sheet .no-print {
+    display: none !important;
+  }
+
+  body:has(.receipt-sheet) .receipt-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 24rem !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 1rem !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
 }
