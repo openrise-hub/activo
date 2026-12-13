@@ -1,4 +1,5 @@
 import { cleanup } from "@testing-library/react";
+import { toast } from "@ui-sdk/react/toast";
 import { afterEach } from "vitest";
 
 declare global {
@@ -36,4 +37,7 @@ if (typeof window !== "undefined") {
   );
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  toast.dismiss();
+  cleanup();
+});
