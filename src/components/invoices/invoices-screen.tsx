@@ -146,11 +146,11 @@ function InvoicesTable({
         <tbody className="divide-y divide-[var(--border-subtle)]">
           {invoices.map((invoice) => (
             <tr key={invoice.id} className="hover:bg-[var(--bg-subtle)]/40">
-              <td className="px-4 py-3 font-mono font-semibold">
+              <td className="whitespace-nowrap px-4 py-3 font-mono font-semibold">
                 {invoice.invoiceNumber}
               </td>
               <td className="px-4 py-3">{invoice.clientNameSnapshot}</td>
-              <td className="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">
+              <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">
                 {new Intl.DateTimeFormat("en-US", {
                   month: "short",
                   day: "numeric",

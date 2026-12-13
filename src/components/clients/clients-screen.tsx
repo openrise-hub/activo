@@ -128,7 +128,7 @@ function ClientCard({
         <div className="min-w-0">
           <Button
             onClick={onInspect}
-            className="activo-focusable truncate text-left text-sm font-semibold hover:text-[var(--accent-primary)]"
+            className="activo-focusable h-auto truncate border-0 bg-transparent p-0 text-left text-sm font-semibold hover:bg-transparent hover:text-[var(--accent-primary)]"
           >
             {client.name}
           </Button>

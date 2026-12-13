@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { MESSAGES, type AppMessages, type Locale } from "@/lib/i18n/messages";
@@ -34,80 +35,106 @@ const STORAGE_KEYS = {
 } as const;
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
+const prefListeners = new Set<() => void>();
 
-function readStoredTheme(): ThemeMode {
-  if (typeof window === "undefined") {
-    return "light";
+function emitPrefChange(): void {
+  for (const listener of prefListeners) {
+    listener();
   }
+}
+
+function subscribePreferences(listener: () => void): () => void {
+  prefListeners.add(listener);
+  const handleStorage = (event: StorageEvent) => {
+    if (
+      event.key === STORAGE_KEYS.theme ||
+      event.key === STORAGE_KEYS.locale ||
+      event.key === STORAGE_KEYS.sidebar
+    ) {
+      emitPrefChange();
+    }
+  };
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    prefListeners.delete(listener);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function subscribeOnline(listener: () => void): () => void {
+  window.addEventListener("online", listener);
+  window.addEventListener("offline", listener);
+  return () => {
+    window.removeEventListener("online", listener);
+    window.removeEventListener("offline", listener);
+  };
+}
+
+function getClientTheme(): ThemeMode {
   const stored = window.localStorage.getItem(STORAGE_KEYS.theme);
-  if (stored === "dark" || stored === "light") {
-    return stored;
-  }
-  return "light";
+  return stored === "dark" || stored === "light" ? stored : "light";
 }
 
-function readStoredLocale(): Locale {
-  if (typeof window === "undefined") {
-    return "en";
-  }
+function getClientLocale(): Locale {
   const stored = window.localStorage.getItem(STORAGE_KEYS.locale);
-  if (stored === "es" || stored === "en") {
-    return stored;
-  }
-  return "en";
+  return stored === "es" || stored === "en" ? stored : "en";
 }
 
-function readStoredSidebar(): boolean {
-  if (typeof window === "undefined") {
-    return false;
-  }
+function getClientSidebar(): boolean {
   return window.localStorage.getItem(STORAGE_KEYS.sidebar) === "1";
 }
 
+function getClientOnline(): boolean {
+  return navigator.onLine;
+}
+
 export function PreferencesProvider({ children }: { readonly children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeMode>(readStoredTheme);
-  const [locale, setLocale] = useState<Locale>(readStoredLocale);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(readStoredSidebar);
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator === "undefined" ? true : navigator.onLine
+  const theme = useSyncExternalStore(
+    subscribePreferences,
+    getClientTheme,
+    (): ThemeMode => "light"
+  );
+  const locale = useSyncExternalStore(
+    subscribePreferences,
+    getClientLocale,
+    (): Locale => "en"
+  );
+  const sidebarCollapsed = useSyncExternalStore(
+    subscribePreferences,
+    getClientSidebar,
+    () => false
+  );
+  const isOnline = useSyncExternalStore(
+    subscribeOnline,
+    getClientOnline,
+    () => true
   );
   const [pendingSyncCount, setPendingSyncCount] = useState<number>(0);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem(STORAGE_KEYS.theme, theme);
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
-    window.localStorage.setItem(STORAGE_KEYS.locale, locale);
   }, [locale]);
 
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.sidebar, sidebarCollapsed ? "1" : "0");
-  }, [sidebarCollapsed]);
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    const next: ThemeMode = getClientTheme() === "dark" ? "light" : "dark";
+    window.localStorage.setItem(STORAGE_KEYS.theme, next);
+    emitPrefChange();
   }, []);
 
   const toggleLocale = useCallback(() => {
-    setLocale((prev) => (prev === "en" ? "es" : "en"));
+    const next: Locale = getClientLocale() === "en" ? "es" : "en";
+    window.localStorage.setItem(STORAGE_KEYS.locale, next);
+    emitPrefChange();
   }, []);
 
   const toggleSidebar = useCallback(() => {
-    setSidebarCollapsed((prev) => !prev);
+    const next = !getClientSidebar();
+    window.localStorage.setItem(STORAGE_KEYS.sidebar, next ? "1" : "0");
+    emitPrefChange();
   }, []);
 
   const networkState: NetworkState = useMemo(() => {

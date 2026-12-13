@@ -10,6 +10,7 @@ import { PreferencesProvider } from "@/lib/preferences/context";
 import { BillingProvider } from "@/lib/workspace/billing-store";
 import { InventoryProvider } from "@/lib/workspace/inventory-store";
 import { WorkspaceProvider } from "@/lib/workspace/store";
+import { PwaRegistrar } from "./pwa-registrar";
 
 const EnvStatusContext = createContext<AppEnvStatus>({
   kind: "missing",
@@ -39,6 +40,7 @@ export function AppProviders({ children }: AppProvidersProps) {
       <WorkspaceProvider>
         <InventoryProvider>
           <BillingProvider>
+            <PwaRegistrar />
             <OverlayHost />
             {children}
           </BillingProvider>

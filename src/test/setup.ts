@@ -1,4 +1,5 @@
 import { cleanup } from "@testing-library/react";
+import { overlays } from "@ui-sdk/react/overlays";
 import { toast } from "@ui-sdk/react/toast";
 import { afterEach } from "vitest";
 
@@ -39,5 +40,8 @@ if (typeof window !== "undefined") {
 
 afterEach(() => {
   toast.dismiss();
+  for (const entry of overlays.entries()) {
+    overlays.unmount(entry.id);
+  }
   cleanup();
 });
