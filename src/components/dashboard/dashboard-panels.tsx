@@ -1,12 +1,19 @@
 "use client";
 
 import { Button } from "@ui-sdk/react/button";
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, PackagePlus } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronRight,
+  PackagePlus,
+} from "lucide-react";
 import Link from "next/link";
 import type { InvoiceRecord } from "@/lib/domain/billing";
 import type { DashboardMetrics } from "@/lib/domain/dashboard";
 import type { ItemRecord, StockMovementRecord } from "@/lib/domain/inventory";
 import { formatMoneyCents } from "@/lib/domain/money";
+import { formatPluralCount } from "@/lib/i18n/plural";
 
 export function DashboardKpiGrid({
   metrics,
@@ -18,20 +25,20 @@ export function DashboardKpiGrid({
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <article className="activo-card p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
-          FIFO Inventory Value
+        <p className="text-xs font-medium text-[var(--text-secondary)]">
+          FIFO inventory value
         </p>
         <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums">
           {formatMoneyCents(metrics.totalInventoryValueCents, currency)}
         </p>
         <p className="mt-1 text-xs text-[var(--text-secondary)]">
-          {metrics.activeItemCount} active items
+          {formatPluralCount(metrics.activeItemCount, "active item", "active items")}
         </p>
       </article>
 
       <article className="activo-card p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
-          30-Day Sales
+        <p className="text-xs font-medium text-[var(--text-secondary)]">
+          30-day sales
         </p>
         <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums">
           {formatMoneyCents(metrics.periodSalesCents, currency)}
@@ -42,8 +49,8 @@ export function DashboardKpiGrid({
       </article>
 
       <article className="activo-card p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
-          FIFO Gross Margin
+        <p className="text-xs font-medium text-[var(--text-secondary)]">
+          FIFO gross margin
         </p>
         <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-[var(--status-success)]">
           {formatMoneyCents(metrics.periodGrossMarginCents, currency)}
@@ -54,8 +61,8 @@ export function DashboardKpiGrid({
       </article>
 
       <article className="activo-card p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
-          Low-Stock Alerts
+        <p className="text-xs font-medium text-[var(--text-secondary)]">
+          Low-stock alerts
         </p>
         <p className="mt-1.5 font-mono text-xl font-semibold tabular-nums">
           {metrics.lowStockItems.length}
@@ -89,7 +96,7 @@ export function LowStockAlertsPanel({
         </div>
         <Link
           href="/stock"
-          className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+          className="activo-focusable rounded text-xs font-medium text-[var(--accent-primary)] hover:underline"
         >
           View all stock
         </Link>
@@ -104,7 +111,7 @@ export function LowStockAlertsPanel({
           {items.slice(0, 6).map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between gap-2 py-2.5 text-sm"
+              className="flex min-h-[44px] items-center justify-between gap-2 py-2.5 text-sm"
             >
               <div className="min-w-0">
                 <p className="truncate font-medium">{item.name}</p>
@@ -114,7 +121,7 @@ export function LowStockAlertsPanel({
               </div>
               <Button
                 onClick={() => onQuickRestock(item.id)}
-                className="activo-btn-secondary h-8 shrink-0 px-2.5 text-xs"
+                className="activo-btn-secondary h-9 shrink-0 px-3 text-xs"
               >
                 <PackagePlus aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Restock</span>
@@ -144,7 +151,7 @@ function RecentMovementsPanel({
         </h2>
         <Link
           href="/stock"
-          className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+          className="activo-focusable rounded text-xs font-medium text-[var(--accent-primary)] hover:underline"
         >
           Full ledger
         </Link>
@@ -154,34 +161,37 @@ function RecentMovementsPanel({
           No stock movements recorded yet.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-[var(--border-subtle)] text-xs">
+        <ul className="-mx-2 mt-3 divide-y divide-[var(--border-subtle)] text-xs">
           {movements.slice(0, 5).map((mov) => {
             const incoming = mov.quantityDelta > 0;
             return (
-              <li
-                key={mov.id}
-                className="flex items-center justify-between gap-2 py-2.5"
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  {incoming ? (
-                    <ArrowDownLeft
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--status-success)]"
-                    />
-                  ) : (
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--status-warning)]"
-                    />
-                  )}
-                  <span className="truncate font-medium">
-                    {itemsById.get(mov.itemId)?.name ?? "Item"}
-                  </span>
-                </div>
-                <span className="font-mono tabular-nums text-[var(--text-secondary)]">
-                  {incoming ? `+${mov.quantityDelta}` : mov.quantityDelta} ·{" "}
-                  {formatMoneyCents(mov.totalCostCents, currency)}
-                </span>
+              <li key={mov.id}>
+                <Link
+                  href={`/stock?item=${mov.itemId}`}
+                  className="activo-row-interactive flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-2 py-2.5"
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    {incoming ? (
+                      <ArrowDownLeft
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--status-success)]"
+                      />
+                    ) : (
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--status-warning)]"
+                      />
+                    )}
+                    <span className="truncate font-medium">
+                      {itemsById.get(mov.itemId)?.name ?? "Item"}
+                    </span>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2 font-mono tabular-nums text-[var(--text-secondary)]">
+                    <span>{incoming ? `+${mov.quantityDelta}` : mov.quantityDelta}</span>
+                    <span>{formatMoneyCents(mov.totalCostCents, currency)}</span>
+                    <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+                  </div>
+                </Link>
               </li>
             );
           })}
@@ -204,7 +214,7 @@ function RecentInvoicesPanel({
         </h2>
         <Link
           href="/invoices"
-          className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+          className="activo-focusable rounded text-xs font-medium text-[var(--accent-primary)] hover:underline"
         >
           All invoices
         </Link>
@@ -214,21 +224,29 @@ function RecentInvoicesPanel({
           No invoices issued yet.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-[var(--border-subtle)] text-xs">
+        <ul className="-mx-2 mt-3 divide-y divide-[var(--border-subtle)] text-xs">
           {invoices.slice(0, 5).map((inv) => (
-            <li
-              key={inv.id}
-              className="flex items-center justify-between gap-2 py-2.5"
-            >
-              <div className="min-w-0">
-                <p className="font-mono font-semibold">{inv.invoiceNumber}</p>
-                <p className="truncate text-[var(--text-secondary)]">
-                  {inv.clientNameSnapshot}
-                </p>
-              </div>
-              <span className="font-mono font-medium tabular-nums">
-                {formatMoneyCents(inv.totalCents, inv.currency)}
-              </span>
+            <li key={inv.id}>
+              <Link
+                href="/invoices"
+                className="activo-row-interactive flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-2 py-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="font-mono font-semibold">{inv.invoiceNumber}</p>
+                  <p className="truncate text-[var(--text-secondary)]">
+                    {inv.clientNameSnapshot}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="font-mono font-medium tabular-nums">
+                    {formatMoneyCents(inv.totalCents, inv.currency)}
+                  </span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 text-[var(--text-secondary)]"
+                  />
+                </div>
+              </Link>
             </li>
           ))}
         </ul>

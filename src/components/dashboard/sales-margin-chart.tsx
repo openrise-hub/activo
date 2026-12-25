@@ -23,9 +23,9 @@ export function SalesMarginChart({ series, currency }: SalesMarginChartProps) {
           <h2 id="sales-chart-heading" className="text-sm font-semibold">
             7-Day Sales &amp; FIFO COGS
           </h2>
-          <p className="mt-0.5 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
-            Sales {formatMoneyCents(totalSales, currency)} · COGS{" "}
-            {formatMoneyCents(totalCogs, currency)}
+          <p className="mt-0.5 flex flex-wrap gap-x-3 font-mono text-xs tabular-nums text-[var(--text-secondary)]">
+            <span>Sales {formatMoneyCents(totalSales, currency)}</span>
+            <span>COGS {formatMoneyCents(totalCogs, currency)}</span>
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">

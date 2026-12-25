@@ -46,28 +46,28 @@ function DashboardHeader({
   return (
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-secondary)]">
-          {currency} · Tax {(defaultTaxRateBps / 100).toFixed(2)}%
-        </p>
         <h1
           id="dashboard-heading"
-          className="mt-0.5 text-2xl font-semibold tracking-tight text-balance"
+          className="text-2xl font-semibold tracking-tight text-balance"
         >
           {companyName}
         </h1>
+        <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+          {currency}, {(defaultTaxRateBps / 100).toFixed(2)}% default tax
+        </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={onExportBackup} className="activo-btn-secondary">
           <Download aria-hidden="true" className="h-4 w-4" />
-          <span>Backup JSON</span>
+          <span>Export Backup</span>
         </Button>
         <Link href="/items" className="activo-btn-secondary">
           <PackagePlus aria-hidden="true" className="h-4 w-4" />
-          <span>Items</span>
+          <span>Manage Items</span>
         </Link>
         <Link href="/invoices" className="activo-btn-primary">
           <FilePlus2 aria-hidden="true" className="h-4 w-4" />
-          <span>New Invoice</span>
+          <span>Create Invoice</span>
         </Link>
       </div>
     </header>
