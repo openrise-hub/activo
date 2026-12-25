@@ -28,8 +28,8 @@ export function OpenLotsPreview({
 }) {
   return (
     <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-3.5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-        Open FIFO Lots ({lots.length})
+      <p className="text-xs font-semibold text-[var(--text-secondary)]">
+        Open FIFO lots ({lots.length})
       </p>
       {lots.length === 0 ? (
         <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
@@ -47,7 +47,7 @@ export function OpenLotsPreview({
                   month: "short",
                   day: "numeric",
                 }).format(lot.receivedAt)}
-                {lot.reference !== undefined ? ` · ${lot.reference}` : ""}
+                {lot.reference !== undefined ? `, ${lot.reference}` : ""}
               </span>
               <span>
                 {lot.quantityRemaining} {unit} @{" "}
