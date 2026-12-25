@@ -174,7 +174,7 @@ export function TopBar() {
         <Button
           onClick={toggleLocale}
           aria-label={messages.shell.switchLocale}
-          className="activo-focusable inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+          className="activo-focusable inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:h-9"
         >
           <Languages aria-hidden="true" className="h-3.5 w-3.5" />
           <span>{locale.toUpperCase()}</span>
@@ -183,7 +183,7 @@ export function TopBar() {
         <Button
           onClick={toggleTheme}
           aria-label={messages.shell.toggleTheme}
-          className="activo-focusable inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+          className="activo-focusable inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:h-9 sm:w-9"
         >
           {theme === "dark" ? (
             <Sun aria-hidden="true" className="h-4 w-4" />
@@ -195,7 +195,7 @@ export function TopBar() {
         <Link
           href="/settings"
           aria-label={messages.nav.settings}
-          className="activo-focusable inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] md:hidden"
+          className="activo-focusable inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:h-9 sm:w-9 md:hidden"
         >
           <Settings aria-hidden="true" className="h-4 w-4" />
         </Link>

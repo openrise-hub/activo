@@ -115,7 +115,7 @@ textarea {
   cursor: pointer;
   transition:
     background-color 160ms var(--ease-out),
-    transform 140ms var(--ease-out);
+    transform 100ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -153,7 +153,7 @@ textarea {
   transition:
     background-color 160ms var(--ease-out),
     border-color 160ms var(--ease-out),
-    transform 140ms var(--ease-out);
+    transform 100ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -170,6 +170,40 @@ textarea {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 0.875rem;
+}
+
+.activo-list-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
+
+.activo-row-interactive {
+  transition: background-color 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .activo-row-interactive:hover {
+    background-color: color-mix(in srgb, var(--bg-subtle) 55%, transparent);
+  }
+}
+
+.activo-row-interactive:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+  background-color: color-mix(in srgb, var(--bg-subtle) 55%, transparent);
+}
+
+[role="dialog"] {
+  transition:
+    opacity 180ms var(--ease-out),
+    scale 180ms var(--ease-out);
+}
+
+@starting-style {
+  [role="dialog"] {
+    opacity: 0;
+    scale: 0.97;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
