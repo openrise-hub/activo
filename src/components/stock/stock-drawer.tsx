@@ -34,7 +34,7 @@ interface StockDrawerProps {
 }
 
 const INPUT_CLASS =
-  "h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]";
+  "h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-base tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] sm:text-sm";
 
 function createMutationId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -71,14 +71,15 @@ function StockMovementFields({
         <FieldLabel className="mb-1 block text-xs font-medium">
           {mode === "adjustment" ? `Quantity Delta (+/- ${unit})` : `Quantity (${unit})`}
         </FieldLabel>
-        <Input
-          type="number"
-          inputMode="numeric"
-          step="1"
-          value={draft.quantity}
-          onValueChange={(v) => onChange("quantity", v)}
-          className={INPUT_CLASS}
-        />
+          <Input
+            type="number"
+            inputMode="numeric"
+            step="1"
+            autoComplete="off"
+            value={draft.quantity}
+            onValueChange={(v) => onChange("quantity", v)}
+            className={INPUT_CLASS}
+          />
       </Field>
 
       {needsUnitCost && (
@@ -88,6 +89,7 @@ function StockMovementFields({
           </FieldLabel>
           <Input
             inputMode="decimal"
+            autoComplete="off"
             value={draft.unitCost}
             onValueChange={(v) => onChange("unitCost", v)}
             placeholder="0.00…"
@@ -102,6 +104,7 @@ function StockMovementFields({
             Lot Reference / Supplier (optional)
           </FieldLabel>
           <Input
+            autoComplete="off"
             value={draft.reference}
             onValueChange={(v) => onChange("reference", v)}
             placeholder="e.g. PO-2026-04…"
@@ -113,6 +116,7 @@ function StockMovementFields({
       <Field name="stockNote">
         <FieldLabel className="mb-1 block text-xs font-medium">Note (optional)</FieldLabel>
         <Input
+          autoComplete="off"
           value={draft.note}
           onValueChange={(v) => onChange("note", v)}
           placeholder="Reason for movement…"
