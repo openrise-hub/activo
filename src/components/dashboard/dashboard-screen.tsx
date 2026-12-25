@@ -13,6 +13,7 @@ import {
 } from "@/components/dashboard/dashboard-panels";
 import { SalesMarginChart } from "@/components/dashboard/sales-margin-chart";
 import { StockDrawer } from "@/components/stock/stock-drawer";
+import { DashboardSkeleton } from "@/components/ui/screen-skeleton";
 import {
   buildWorkspaceBackupJson,
   computeDashboardMetrics,
@@ -100,11 +101,7 @@ export function DashboardScreen() {
   );
 
   if (!hydrated) {
-    return (
-      <div className="activo-card p-6 text-sm text-[var(--text-secondary)]">
-        Loading…
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
   if (activeCompany === null) {
     return <OnboardingScreen redirectToHome={false} />;

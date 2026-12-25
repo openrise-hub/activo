@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { OnboardingScreen } from "@/components/company/onboarding-screen";
 import { StockDrawer } from "@/components/stock/stock-drawer";
+import { StockScreenSkeleton } from "@/components/ui/screen-skeleton";
 import type {
   ItemRecord,
   StockMovementRecord,
@@ -265,7 +266,7 @@ export function StockScreen() {
   );
 
   if (!hydrated) {
-    return <div className="activo-card p-6 text-sm text-[var(--text-secondary)]">Loading…</div>;
+    return <StockScreenSkeleton />;
   }
   if (activeCompany === null) {
     return <OnboardingScreen redirectToHome={false} />;

@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import { ClientDetailDrawer } from "@/components/clients/client-detail-drawer";
 import { ClientDialog } from "@/components/clients/client-dialog";
 import { OnboardingScreen } from "@/components/company/onboarding-screen";
+import { ClientsScreenSkeleton } from "@/components/ui/screen-skeleton";
 import type { ClientRecord, InvoiceRecord } from "@/lib/domain/billing";
 import { formatMoneyCents } from "@/lib/domain/money";
 import { useBilling } from "@/lib/workspace/billing-store";
@@ -256,7 +257,7 @@ export function ClientsScreen() {
   const selectedClient =
     selectedClientId === null ? null : (clients.find((c) => c.id === selectedClientId) ?? null);
   if (!hydrated) {
-    return <div className="activo-card p-6 text-sm text-[var(--text-secondary)]">Loading…</div>;
+    return <ClientsScreenSkeleton />;
   }
   if (activeCompany === null) {
     return <OnboardingScreen redirectToHome={false} />;
