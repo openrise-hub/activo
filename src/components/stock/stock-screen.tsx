@@ -66,6 +66,61 @@ function MovementTypeCell({
   );
 }
 
+function StockItemRow({
+  item,
+  currency,
+  onSelect,
+}: {
+  readonly item: ItemRecord;
+  readonly currency: string;
+  readonly onSelect: (itemId: string) => void;
+}) {
+  const isLow = item.quantityOnHand <= item.lowStockThreshold;
+  return (
+    <tr className="activo-list-row activo-row-interactive relative">
+      <td className="px-4 py-3">
+        <button
+          type="button"
+          onClick={() => onSelect(item.id)}
+          aria-label={`Move stock for ${item.name}`}
+          className="activo-focusable min-h-[28px] w-full text-left after:absolute after:inset-0"
+        >
+          <p className="wrap-anywhere font-medium text-[var(--text-primary)]">
+            {item.name}
+          </p>
+          {item.sku !== undefined && (
+            <p className="wrap-anywhere font-mono text-xs text-[var(--text-secondary)]">
+              {item.sku}
+            </p>
+          )}
+        </button>
+      </td>
+      <td className="px-4 py-3 text-[var(--text-secondary)]">{item.category}</td>
+      <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">
+        {item.quantityOnHand} {item.unit}
+      </td>
+      <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">
+        {formatMoneyCents(item.fifoValueCents, currency)}
+      </td>
+      <td className="px-4 py-3">
+        {isLow ? (
+          <span className="inline-flex rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
+            {item.quantityOnHand === 0 ? "Out" : "Reorder"}
+          </span>
+        ) : (
+          <span className="text-xs text-[var(--text-secondary)]">-</span>
+        )}
+      </td>
+      <td className="px-4 py-3 text-right">
+        <ChevronRight
+          aria-hidden="true"
+          className="ml-auto h-4 w-4 text-[var(--text-secondary)]"
+        />
+      </td>
+    </tr>
+  );
+}
+
 function StockItemsTable({
   items,
   currency,
@@ -105,57 +160,14 @@ function StockItemsTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--border-subtle)]">
-          {items.map((item) => {
-            const isLow = item.quantityOnHand <= item.lowStockThreshold;
-            return (
-              <tr
-                key={item.id}
-                className="activo-list-row activo-row-interactive relative"
-              >
-                <td className="px-4 py-3">
-                  <button
-                    type="button"
-                    onClick={() => onSelect(item.id)}
-                    aria-label={`Move stock for ${item.name}`}
-                    className="activo-focusable min-h-[28px] w-full text-left after:absolute after:inset-0"
-                  >
-                    <p className="wrap-anywhere font-medium text-[var(--text-primary)]">
-                      {item.name}
-                    </p>
-                    {item.sku !== undefined && (
-                      <p className="wrap-anywhere font-mono text-xs text-[var(--text-secondary)]">
-                        {item.sku}
-                      </p>
-                    )}
-                  </button>
-                </td>
-                <td className="px-4 py-3 text-[var(--text-secondary)]">
-                  {item.category}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">
-                  {item.quantityOnHand} {item.unit}
-                </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">
-                  {formatMoneyCents(item.fifoValueCents, currency)}
-                </td>
-                <td className="px-4 py-3">
-                  {isLow ? (
-                    <span className="inline-flex rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
-                      {item.quantityOnHand === 0 ? "Out" : "Reorder"}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-[var(--text-secondary)]">-</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <ChevronRight
-                    aria-hidden="true"
-                    className="ml-auto h-4 w-4 text-[var(--text-secondary)]"
-                  />
-                </td>
-              </tr>
-            );
-          })}
+          {items.map((item) => (
+            <StockItemRow
+              key={item.id}
+              item={item}
+              currency={currency}
+              onSelect={onSelect}
+            />
+          ))}
         </tbody>
       </table>
     </div>
