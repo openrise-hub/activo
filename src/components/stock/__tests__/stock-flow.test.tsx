@@ -7,7 +7,8 @@ import { StockScreen } from "@/components/stock/stock-screen";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/items",
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe("Items catalog and FIFO stock workflow", () => {
@@ -57,7 +58,7 @@ describe("Items catalog and FIFO stock workflow", () => {
       </AppProviders>
     );
 
-    await user.click(await screen.findByRole("button", { name: /move stock/i }));
+    await user.click(await screen.findByRole("button", { name: /move stock for corn flour 1kg/i }));
     const qtyInput = screen.getByLabelText(/quantity/i);
     await user.clear(qtyInput);
     await user.type(qtyInput, "10");

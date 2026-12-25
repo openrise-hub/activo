@@ -75,6 +75,7 @@ describe("DashboardScreen KPIs and 1-click quick restock", () => {
     );
 
     expect(await screen.findByText("Cooperativa El Valle")).toBeTruthy();
+    expect(screen.getByText("1 active item")).toBeTruthy();
     expect(screen.getByText("Black Beans 1kg")).toBeTruthy();
 
     await user.click(screen.getByRole("button", { name: /restock/i }));
