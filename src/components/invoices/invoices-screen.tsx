@@ -17,6 +17,7 @@ import { useMemo, useState } from "react";
 import { OnboardingScreen } from "@/components/company/onboarding-screen";
 import { CreateInvoiceDrawer } from "@/components/invoices/create-invoice-drawer";
 import { ReceiptDialog } from "@/components/invoices/receipt-dialog";
+import { TableScreenSkeleton } from "@/components/ui/screen-skeleton";
 import type { InvoiceRecord, InvoiceStatus } from "@/lib/domain/billing";
 import { formatMoneyCents } from "@/lib/domain/money";
 import { useBilling } from "@/lib/workspace/billing-store";
@@ -227,7 +228,7 @@ export function InvoicesScreen() {
   );
 
   if (!hydrated) {
-    return <div className="activo-card p-6 text-sm text-[var(--text-secondary)]">Loading…</div>;
+    return <TableScreenSkeleton label="Loading invoices" />;
   }
   if (activeCompany === null) {
     return <OnboardingScreen redirectToHome={false} />;

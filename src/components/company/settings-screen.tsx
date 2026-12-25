@@ -5,6 +5,7 @@ import { toast } from "@ui-sdk/react/toast";
 import { CompanyForm } from "@/components/company/company-form";
 import { OnboardingScreen } from "@/components/company/onboarding-screen";
 import { TeamMembersPanel } from "@/components/company/team-members-panel";
+import { SettingsScreenSkeleton } from "@/components/ui/screen-skeleton";
 import { usePreferences } from "@/lib/preferences/context";
 import { useWorkspace } from "@/lib/workspace/store";
 
@@ -13,11 +14,7 @@ export function SettingsScreen() {
   const { hydrated, activeCompany, activeMembers, updateCompany } = useWorkspace();
 
   if (!hydrated) {
-    return (
-      <div className="activo-card p-6 text-sm text-[var(--text-secondary)]">
-        Loading…
-      </div>
-    );
+    return <SettingsScreenSkeleton />;
   }
 
   if (activeCompany === null) {

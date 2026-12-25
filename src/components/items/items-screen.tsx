@@ -13,6 +13,7 @@ import {
   type StockFilter,
 } from "@/components/items/items-filters";
 import { ItemsTable } from "@/components/items/items-table";
+import { TableScreenSkeleton } from "@/components/ui/screen-skeleton";
 import { exportItemsToCsv, type ItemRecord } from "@/lib/domain/inventory";
 import { useInventory } from "@/lib/workspace/inventory-store";
 import { useWorkspace } from "@/lib/workspace/store";
@@ -90,7 +91,7 @@ export function ItemsScreen() {
   );
 
   if (!hydrated) {
-    return <div className="activo-card p-6 text-sm text-[var(--text-secondary)]">Loading…</div>;
+    return <TableScreenSkeleton label="Loading items" />;
   }
   if (activeCompany === null) {
     return <OnboardingScreen redirectToHome={false} />;
