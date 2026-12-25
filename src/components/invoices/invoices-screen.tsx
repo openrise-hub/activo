@@ -41,14 +41,14 @@ function InvoiceStatusCell({ status }: { readonly status: InvoiceStatus }) {
       return <span className="text-xs text-[var(--text-secondary)]">Paid</span>;
     case "void":
       return (
-        <span className="inline-flex rounded-full bg-[var(--status-danger-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-danger)]">
+        <span className="inline-flex whitespace-nowrap rounded-full bg-[var(--status-danger-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-danger)]">
           Void
         </span>
       );
     case "issued":
     case "draft":
       return (
-        <span className="inline-flex rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
+        <span className="inline-flex whitespace-nowrap rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
           Issued
         </span>
       );
@@ -125,7 +125,7 @@ function InvoiceRow({
   readonly onVoid: () => void;
 }) {
   return (
-    <tr className="activo-list-row activo-row-interactive relative">
+    <tr className="activo-list-row activo-row-interactive relative [transform:translateZ(0)]">
       <td className="whitespace-nowrap px-4 py-3 font-mono font-semibold">
         <button
           type="button"
@@ -179,7 +179,7 @@ function InvoicesTable({
     );
   }
   return (
-    <div className="activo-card overflow-x-auto">
+    <div className="activo-card relative overflow-x-auto">
       <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">

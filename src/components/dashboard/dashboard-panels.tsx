@@ -77,9 +77,11 @@ export function DashboardKpiGrid({
 
 export function LowStockAlertsPanel({
   items,
+  activeItemCount,
   onQuickRestock,
 }: {
   readonly items: readonly ItemRecord[];
+  readonly activeItemCount: number;
   readonly onQuickRestock: (itemId: string) => void;
 }) {
   return (
@@ -104,7 +106,9 @@ export function LowStockAlertsPanel({
 
       {items.length === 0 ? (
         <p className="mt-4 text-xs text-[var(--text-secondary)]">
-          All active items are above their reorder thresholds.
+          {activeItemCount === 0
+            ? "Add items to track reorder thresholds."
+            : "All active items are above their reorder thresholds."}
         </p>
       ) : (
         <ul className="mt-3 divide-y divide-[var(--border-subtle)]">

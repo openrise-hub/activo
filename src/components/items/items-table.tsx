@@ -18,21 +18,21 @@ import { formatMoneyCents } from "@/lib/domain/money";
 function StockAlertCell({ item }: { readonly item: ItemRecord }) {
   if (item.archived) {
     return (
-      <span className="inline-flex rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+      <span className="inline-flex whitespace-nowrap rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
         Archived
       </span>
     );
   }
   if (item.quantityOnHand === 0) {
     return (
-      <span className="inline-flex rounded-full bg-[var(--status-danger-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-danger)]">
+      <span className="inline-flex whitespace-nowrap rounded-full bg-[var(--status-danger-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-danger)]">
         Out of stock
       </span>
     );
   }
   if (item.quantityOnHand <= item.lowStockThreshold) {
     return (
-      <span className="inline-flex rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
+      <span className="inline-flex whitespace-nowrap rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
         Low stock
       </span>
     );
@@ -114,7 +114,7 @@ function ItemRow({
   readonly onToggleArchive: () => void;
 }) {
   return (
-    <tr className="activo-list-row activo-row-interactive relative">
+    <tr className="activo-list-row activo-row-interactive relative [transform:translateZ(0)]">
       <td className="px-4 py-3">
         <button
           type="button"
@@ -175,7 +175,7 @@ export function ItemsTable({
   }
 
   return (
-    <div className="activo-card overflow-x-auto">
+    <div className="activo-card relative overflow-x-auto">
       <table className="w-full min-w-[38rem] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">

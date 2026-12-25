@@ -138,6 +138,7 @@ export function DashboardScreen() {
         />
         <LowStockAlertsPanel
           items={metrics.lowStockItems}
+          activeItemCount={metrics.activeItemCount}
           onQuickRestock={setRestockItemId}
         />
       </div>
