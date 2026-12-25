@@ -5,6 +5,7 @@ import { OverlayHost } from "@ui-sdk/react/overlays";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { BreakUiHarness } from "@/components/dev/break-ui-harness";
 import { getAppEnvStatus, type AppEnvStatus } from "@/lib/env";
 import { PreferencesProvider } from "@/lib/preferences/context";
 import { BillingProvider } from "@/lib/workspace/billing-store";
@@ -42,6 +43,7 @@ export function AppProviders({ children }: AppProvidersProps) {
           <BillingProvider>
             <PwaRegistrar />
             <OverlayHost />
+            <BreakUiHarness />
             {children}
           </BillingProvider>
         </InventoryProvider>
