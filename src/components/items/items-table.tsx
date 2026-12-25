@@ -10,12 +10,12 @@ import {
   AlertDialogTrigger,
 } from "@ui-sdk/react/alert-dialog";
 import { Button } from "@ui-sdk/react/button";
-import { Archive, ArrowLeftRight, Pencil, RotateCcw } from "lucide-react";
+import { Archive, ArrowLeftRight, ChevronRight, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import type { ItemRecord } from "@/lib/domain/inventory";
 import { formatMoneyCents } from "@/lib/domain/money";
 
-function StockStatusBadge({ item }: { readonly item: ItemRecord }) {
+function StockAlertCell({ item }: { readonly item: ItemRecord }) {
   if (item.archived) {
     return (
       <span className="inline-flex rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
@@ -37,43 +37,30 @@ function StockStatusBadge({ item }: { readonly item: ItemRecord }) {
       </span>
     );
   }
-  return (
-    <span className="inline-flex rounded-full bg-[var(--status-success-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-success)]">
-      In stock
-    </span>
-  );
+  return <span className="text-xs text-[var(--text-secondary)]">-</span>;
 }
 
 function ItemRowActions({
   item,
-  onEdit,
   onToggleArchive,
 }: {
   readonly item: ItemRecord;
-  readonly onEdit: () => void;
   readonly onToggleArchive: () => void;
 }) {
   return (
-    <div className="flex items-center justify-end gap-1.5">
+    <div className="relative z-10 flex items-center justify-end gap-1.5">
       <Link
         href={`/stock?item=${item.id}`}
         aria-label={`Adjust stock for ${item.name}`}
-        className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+        className="activo-focusable inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] sm:h-8 sm:w-8"
       >
         <ArrowLeftRight aria-hidden="true" className="h-3.5 w-3.5" />
       </Link>
-      <Button
-        aria-label={`Edit ${item.name}`}
-        onClick={onEdit}
-        className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-      >
-        <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
-      </Button>
       {item.archived ? (
         <Button
           aria-label={`Restore ${item.name}`}
           onClick={onToggleArchive}
-          className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+          className="activo-focusable inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] sm:h-8 sm:w-8"
         >
           <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
         </Button>
@@ -81,7 +68,7 @@ function ItemRowActions({
         <AlertDialog>
           <AlertDialogTrigger
             aria-label={`Archive ${item.name}`}
-            className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)]"
+            className="activo-focusable inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)] sm:h-8 sm:w-8"
           >
             <Archive aria-hidden="true" className="h-3.5 w-3.5" />
           </AlertDialogTrigger>
@@ -107,7 +94,61 @@ function ItemRowActions({
           </AlertDialogContent>
         </AlertDialog>
       )}
+      <ChevronRight
+        aria-hidden="true"
+        className="h-4 w-4 shrink-0 text-[var(--text-secondary)]"
+      />
     </div>
+  );
+}
+
+function ItemRow({
+  item,
+  currency,
+  onEdit,
+  onToggleArchive,
+}: {
+  readonly item: ItemRecord;
+  readonly currency: string;
+  readonly onEdit: () => void;
+  readonly onToggleArchive: () => void;
+}) {
+  return (
+    <tr className="activo-list-row activo-row-interactive relative">
+      <td className="px-4 py-3">
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={`Edit ${item.name}`}
+          className="activo-focusable min-h-[28px] w-full text-left after:absolute after:inset-0"
+        >
+          <p className="wrap-anywhere font-medium text-[var(--text-primary)]">
+            {item.name}
+          </p>
+          {item.sku !== undefined && (
+            <p className="wrap-anywhere font-mono text-xs text-[var(--text-secondary)]">
+              {item.sku}
+            </p>
+          )}
+        </button>
+      </td>
+      <td className="px-4 py-3 text-[var(--text-secondary)]">{item.category}</td>
+      <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">
+        {formatMoneyCents(item.salePriceCents, currency)}
+      </td>
+      <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">
+        {item.quantityOnHand} {item.unit}
+      </td>
+      <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">
+        {formatMoneyCents(item.fifoValueCents, currency)}
+      </td>
+      <td className="px-4 py-3">
+        <StockAlertCell item={item} />
+      </td>
+      <td className="px-4 py-3">
+        <ItemRowActions item={item} onToggleArchive={onToggleArchive} />
+      </td>
+    </tr>
   );
 }
 
@@ -137,48 +178,25 @@ export function ItemsTable({
     <div className="activo-card overflow-x-auto">
       <table className="w-full min-w-[38rem] border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-[var(--border-subtle)] text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+          <tr className="border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">
             <th className="px-4 py-3">Item</th>
             <th className="px-4 py-3">Category</th>
             <th className="px-4 py-3 text-right">Sale Price</th>
             <th className="px-4 py-3 text-right">On Hand</th>
             <th className="px-4 py-3 text-right">FIFO Value</th>
-            <th className="px-4 py-3">Status</th>
+            <th className="px-4 py-3">Alert</th>
             <th className="px-4 py-3 text-right">Actions</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--border-subtle)]">
           {items.map((item) => (
-            <tr key={item.id} className="hover:bg-[var(--bg-subtle)]/40">
-              <td className="px-4 py-3">
-                <p className="font-medium">{item.name}</p>
-                {item.sku !== undefined && (
-                  <p className="font-mono text-xs text-[var(--text-secondary)]">
-                    {item.sku}
-                  </p>
-                )}
-              </td>
-              <td className="px-4 py-3 text-[var(--text-secondary)]">{item.category}</td>
-              <td className="px-4 py-3 text-right font-mono tabular-nums">
-                {formatMoneyCents(item.salePriceCents, currency)}
-              </td>
-              <td className="px-4 py-3 text-right font-mono tabular-nums">
-                {item.quantityOnHand} {item.unit}
-              </td>
-              <td className="px-4 py-3 text-right font-mono tabular-nums">
-                {formatMoneyCents(item.fifoValueCents, currency)}
-              </td>
-              <td className="px-4 py-3">
-                <StockStatusBadge item={item} />
-              </td>
-              <td className="px-4 py-3">
-                <ItemRowActions
-                  item={item}
-                  onEdit={() => onEdit(item)}
-                  onToggleArchive={() => onToggleArchive(item)}
-                />
-              </td>
-            </tr>
+            <ItemRow
+              key={item.id}
+              item={item}
+              currency={currency}
+              onEdit={() => onEdit(item)}
+              onToggleArchive={() => onToggleArchive(item)}
+            />
           ))}
         </tbody>
       </table>
