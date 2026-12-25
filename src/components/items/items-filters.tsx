@@ -137,10 +137,11 @@ export function ItemsFiltersBar({
         />
         <Input
           aria-label="Search items"
+          autoComplete="off"
           value={search}
           onValueChange={onSearch}
           placeholder="Search name, SKU, or category…"
-          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] sm:text-sm"
         />
       </div>
 

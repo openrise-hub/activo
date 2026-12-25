@@ -3,6 +3,7 @@
 import { Button } from "@ui-sdk/react/button";
 import { toast } from "@ui-sdk/react/toast";
 import { Download, Plus, Upload } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { OnboardingScreen } from "@/components/company/onboarding-screen";
 import { CsvImportDialog } from "@/components/items/csv-import-dialog";
@@ -15,6 +16,7 @@ import {
 import { ItemsTable } from "@/components/items/items-table";
 import { TableScreenSkeleton } from "@/components/ui/screen-skeleton";
 import { exportItemsToCsv, type ItemRecord } from "@/lib/domain/inventory";
+import { formatPluralCount } from "@/lib/i18n/plural";
 import { useInventory } from "@/lib/workspace/inventory-store";
 import { useWorkspace } from "@/lib/workspace/store";
 
@@ -26,6 +28,41 @@ function downloadTextFile(filename: string, content: string): void {
   link.download = filename;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+function parseStockFilter(value: string | null): StockFilter {
+  if (value === "low" || value === "out" || value === "archived") {
+    return value;
+  }
+  return "active";
+}
+
+function setOrDeleteParam(
+  params: URLSearchParams,
+  key: string,
+  value: string | undefined,
+  emptyValue: string
+): void {
+  if (value === undefined) {
+    return;
+  }
+  if (value === emptyValue) {
+    params.delete(key);
+  } else {
+    params.set(key, value);
+  }
+}
+
+function buildItemsUrl(
+  current: string,
+  patch: { readonly q?: string; readonly category?: string; readonly status?: StockFilter }
+): string {
+  const next = new URLSearchParams(current);
+  setOrDeleteParam(next, "q", patch.q, "");
+  setOrDeleteParam(next, "category", patch.category, "all");
+  setOrDeleteParam(next, "status", patch.status, "active");
+  const qs = next.toString();
+  return qs.length > 0 ? `/items?${qs}` : "/items";
 }
 
 function ItemsHeader({
@@ -48,7 +85,8 @@ function ItemsHeader({
           Items Catalog
         </h1>
         <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-          {activeCount} active items in {companyName}
+          {formatPluralCount(activeCount, "active item", "active items")} in{" "}
+          {companyName}
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -70,13 +108,15 @@ function ItemsHeader({
 }
 
 export function ItemsScreen() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { hydrated, activeCompany } = useWorkspace();
   const { items, createItem, updateItem, setItemArchived, bulkImportItems } =
     useInventory();
 
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [stockFilter, setStockFilter] = useState<StockFilter>("active");
+  const search = searchParams.get("q") ?? "";
+  const category = searchParams.get("category") ?? "all";
+  const stockFilter = parseStockFilter(searchParams.get("status"));
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ItemRecord | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -96,6 +136,8 @@ export function ItemsScreen() {
   if (activeCompany === null) {
     return <OnboardingScreen redirectToHome={false} />;
   }
+  const replaceQuery = (patch: { q?: string; category?: string; status?: StockFilter }) =>
+    router.replace(buildItemsUrl(searchParams.toString(), patch));
 
   return (
     <section aria-labelledby="items-heading" className="space-y-5">
@@ -107,29 +149,21 @@ export function ItemsScreen() {
           toast.success("CSV exported.");
         }}
         onOpenImport={() => setImportOpen(true)}
-        onAddNew={() => {
-          setEditingItem(null);
-          setDialogOpen(true);
-        }}
+        onAddNew={() => { setEditingItem(null); setDialogOpen(true); }}
       />
-
       <ItemsFiltersBar
         search={search}
         category={category}
         stockFilter={stockFilter}
         categories={categories}
-        onSearch={setSearch}
-        onCategory={setCategory}
-        onStockFilter={setStockFilter}
+        onSearch={(q) => replaceQuery({ q })}
+        onCategory={(nextCat) => replaceQuery({ category: nextCat })}
+        onStockFilter={(status) => replaceQuery({ status })}
       />
-
       <ItemsTable
         items={filteredItems}
         currency={activeCompany.currency}
-        onEdit={(item) => {
-          setEditingItem(item);
-          setDialogOpen(true);
-        }}
+        onEdit={(item) => { setEditingItem(item); setDialogOpen(true); }}
         onToggleArchive={(item) => {
           setItemArchived(item.id, !item.archived);
           toast.success(item.archived ? "Item restored." : "Item archived.");
@@ -158,7 +192,7 @@ export function ItemsScreen() {
         onOpenChange={setImportOpen}
         currency={activeCompany.currency}
         defaultThreshold={activeCompany.defaultLowStockThreshold}
-        onImport={(rows) => toast.success(`Imported ${bulkImportItems(rows)} items.`)}
+        onImport={(rows) => toast.success(`Imported ${formatPluralCount(bulkImportItems(rows), "item", "items")}.`)}
       />
     </section>
   );
