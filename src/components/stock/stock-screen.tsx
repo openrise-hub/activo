@@ -77,7 +77,7 @@ function StockItemRow({
 }) {
   const isLow = item.quantityOnHand <= item.lowStockThreshold;
   return (
-    <tr className="activo-list-row activo-row-interactive relative">
+    <tr className="activo-list-row activo-row-interactive relative [transform:translateZ(0)]">
       <td className="px-4 py-3">
         <button
           type="button"
@@ -104,9 +104,9 @@ function StockItemRow({
       </td>
       <td className="px-4 py-3">
         {isLow ? (
-          <span className="inline-flex rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
-            {item.quantityOnHand === 0 ? "Out" : "Reorder"}
-          </span>
+        <span className="inline-flex whitespace-nowrap rounded-full bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
+          {item.quantityOnHand === 0 ? "Out" : "Reorder"}
+        </span>
         ) : (
           <span className="text-xs text-[var(--text-secondary)]">-</span>
         )}
@@ -145,7 +145,7 @@ function StockItemsTable({
   }
 
   return (
-    <div className="activo-card overflow-x-auto">
+    <div className="activo-card relative overflow-x-auto">
       <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">
@@ -193,7 +193,7 @@ function MovementLedger({
           No stock movements recorded yet.
         </div>
       ) : (
-        <div className="activo-card overflow-x-auto">
+        <div className="activo-card relative overflow-x-auto">
           <table className="w-full min-w-[38rem] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)]">
