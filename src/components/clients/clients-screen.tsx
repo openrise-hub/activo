@@ -291,8 +291,10 @@ export function ClientsScreen() {
       <ClientsSearchBar
         search={search}
         showArchived={showArchived}
-        onSearch={(q) => router.replace(buildClientsUrl(q, showArchived))}
-        onToggleArchived={() => router.replace(buildClientsUrl(search, !showArchived))}
+        onSearch={(q) => router.replace(buildClientsUrl(q, showArchived), { scroll: false })}
+        onToggleArchived={() =>
+          router.replace(buildClientsUrl(search, !showArchived), { scroll: false })
+        }
       />
       <ClientsList
         clients={filtered}

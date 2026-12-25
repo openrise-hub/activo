@@ -285,7 +285,9 @@ export function InvoicesScreen() {
       <InvoiceStatusFilterTabs
         filter={filter}
         onChange={(next) =>
-          router.replace(next === "all" ? "/invoices" : `/invoices?status=${next}`)
+          router.replace(next === "all" ? "/invoices" : `/invoices?status=${next}`, {
+            scroll: false,
+          })
         }
       />
 

@@ -6,7 +6,8 @@ import { AppProviders } from "@/components/providers/app-providers";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/invoices",
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 describe("Invoicing end-to-end UI flow", () => {
@@ -75,7 +76,7 @@ describe("Invoicing end-to-end UI flow", () => {
     );
 
     await user.click(await screen.findByRole("button", { name: /new invoice/i }));
-    await user.click(screen.getByRole("button", { name: /^add$/i }));
+    await user.click(screen.getByRole("button", { name: /^add line$/i }));
     await user.click(screen.getByRole("button", { name: /issue invoice/i }));
 
     expect(await screen.findByText("INV-0001")).toBeTruthy();

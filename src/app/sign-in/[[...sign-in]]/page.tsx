@@ -28,7 +28,7 @@ export default function SignInPage() {
             ))}
           </ul>
           <Link href="/" className="activo-btn-secondary mt-6 inline-flex">
-            Back to Setup Guide
+            Back to Dashboard
           </Link>
         </div>
       </main>

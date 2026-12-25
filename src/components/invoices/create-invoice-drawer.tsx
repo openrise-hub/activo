@@ -66,9 +66,10 @@ function InvoiceExtrasFields({
         </FieldLabel>
         <Input
           inputMode="decimal"
+          autoComplete="off"
           value={discountText}
           onValueChange={onDiscount}
-          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm tabular-nums"
+          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-base tabular-nums sm:text-sm"
         />
       </Field>
       <Field name="invoiceNotes">
@@ -76,10 +77,11 @@ function InvoiceExtrasFields({
           Receipt Note (optional)
         </FieldLabel>
         <Input
+          autoComplete="off"
           value={notes}
           onValueChange={onNotes}
           placeholder="Thank you…"
-          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm"
+          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-base sm:text-sm"
         />
       </Field>
     </div>
@@ -215,14 +217,12 @@ export function CreateInvoiceDrawer({
       <DrawerBackdrop className="fixed inset-0 z-50 bg-black/45" />
       <DrawerContent className="fixed inset-y-0 right-0 z-50 flex w-[min(96vw,30rem)] flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <DrawerTitle className="text-lg font-semibold tracking-tight">
-              Create Invoice
-            </DrawerTitle>
-            <DrawerDescription className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Issuing atomically deducts oldest FIFO stock lots.
-            </DrawerDescription>
-          </div>
+          <DrawerTitle className="text-lg font-semibold tracking-tight">
+            Create Invoice
+          </DrawerTitle>
+          <DrawerDescription className="sr-only">
+            Create and issue a new invoice
+          </DrawerDescription>
           <DrawerClose
             aria-label="Close invoice drawer"
             className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"

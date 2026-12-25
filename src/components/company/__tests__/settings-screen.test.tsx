@@ -4,13 +4,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SettingsScreen } from "@/components/company/settings-screen";
 import { AppProviders } from "@/components/providers/app-providers";
 
+let mockSearch = "";
+const replaceSpy = vi.fn((url: string) => {
+  mockSearch = url.includes("?") ? (url.split("?")[1] ?? "") : "";
+});
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/settings",
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: replaceSpy }),
+  useSearchParams: () => new URLSearchParams(mockSearch),
 }));
 
 describe("SettingsScreen company settings and roles", () => {
   beforeEach(() => {
+    mockSearch = "";
+    replaceSpy.mockClear();
     window.localStorage.clear();
     window.localStorage.setItem(
       "activo.workspaces.v1",
@@ -44,14 +52,20 @@ describe("SettingsScreen company settings and roles", () => {
 
   it("adds a team member and protects the last owner from removal", async () => {
     const user = userEvent.setup();
-    render(
+    const { rerender } = render(
       <AppProviders>
         <SettingsScreen />
       </AppProviders>
     );
 
     await user.click(await screen.findByRole("tab", { name: /team & roles/i }));
-    await user.type(screen.getByLabelText(/full name/i), "Carlos Diaz");
+    expect(replaceSpy).toHaveBeenCalledWith("/settings?tab=team", { scroll: false });
+    rerender(
+      <AppProviders>
+        <SettingsScreen />
+      </AppProviders>
+    );
+    await user.type(await screen.findByLabelText(/full name/i), "Carlos Diaz");
     await user.type(screen.getByLabelText(/email address/i), "carlos@coop.example");
     await user.click(screen.getByRole("button", { name: /add member/i }));
 

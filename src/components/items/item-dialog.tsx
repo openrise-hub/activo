@@ -42,7 +42,7 @@ interface ItemDraft {
 }
 
 const INPUT_CLASS =
-  "h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]";
+  "h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] sm:text-sm";
 
 function buildDraft(item: ItemRecord | null, defaultThreshold: number): ItemDraft {
   if (item === null) {
@@ -101,6 +101,7 @@ function ItemIdentityFields({
         <Input
           value={draft.sku}
           onValueChange={(value) => onChange("sku", value)}
+          autoComplete="off"
           spellCheck={false}
           placeholder="e.g. GRN-001…"
           className={`${INPUT_CLASS} font-mono`}
@@ -203,6 +204,7 @@ function ItemPricingFields({
         <Input
           value={draft.notes}
           onValueChange={(value) => onChange("notes", value)}
+          autoComplete="off"
           placeholder="Supplier or storage note…"
           className={INPUT_CLASS}
         />
@@ -250,14 +252,12 @@ export function ItemDialog({
       <DialogBackdrop className="fixed inset-0 z-50 bg-black/45" />
       <DialogContent className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(94vw,32rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <DialogTitle className="text-lg font-semibold tracking-tight">
-              {initialItem === null ? "Add Item" : "Edit Item"}
-            </DialogTitle>
-            <DialogDescription className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Stock quantities and FIFO costs are tracked via Stock movements.
-            </DialogDescription>
-          </div>
+          <DialogTitle className="text-lg font-semibold tracking-tight">
+            {initialItem === null ? "Add Item" : "Edit Item"}
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            {initialItem === null ? "Create a new catalog item" : "Update item details"}
+          </DialogDescription>
           <DialogClose
             aria-label="Close item dialog"
             className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"

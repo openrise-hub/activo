@@ -37,7 +37,7 @@ interface ClientDraft {
 }
 
 const INPUT_CLASS =
-  "h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]";
+  "h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] sm:text-sm";
 
 function buildDraft(client: ClientRecord | null): ClientDraft {
   if (client === null) {
@@ -117,6 +117,7 @@ function ClientFields({
         <Input
           value={draft.taxId}
           onValueChange={(v) => onChange("taxId", v)}
+          autoComplete="off"
           spellCheck={false}
           placeholder="V-12345678…"
           className={`${INPUT_CLASS} font-mono`}
@@ -138,6 +139,7 @@ function ClientFields({
         <Input
           value={draft.notes}
           onValueChange={(v) => onChange("notes", v)}
+          autoComplete="off"
           placeholder="Delivery or credit preferences…"
           className={INPUT_CLASS}
         />
@@ -181,14 +183,12 @@ export function ClientDialog({
       <DialogBackdrop className="fixed inset-0 z-50 bg-black/45" />
       <DialogContent className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(94vw,32rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xl sm:p-6">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <DialogTitle className="text-lg font-semibold tracking-tight">
-              {initialClient === null ? "Add Client" : "Edit Client"}
-            </DialogTitle>
-            <DialogDescription className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Save community buyers for fast invoicing and spend history.
-            </DialogDescription>
-          </div>
+          <DialogTitle className="text-lg font-semibold tracking-tight">
+            {initialClient === null ? "Add Client" : "Edit Client"}
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            {initialClient === null ? "Add a client record" : "Edit client record"}
+          </DialogDescription>
           <DialogClose
             aria-label="Close client dialog"
             className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
