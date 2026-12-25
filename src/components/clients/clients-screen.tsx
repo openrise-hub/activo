@@ -12,7 +12,8 @@ import {
 import { Button } from "@ui-sdk/react/button";
 import { Input } from "@ui-sdk/react/input";
 import { toast } from "@ui-sdk/react/toast";
-import { Archive, Mail, Pencil, Phone, Plus, RotateCcw, Search } from "lucide-react";
+import { Archive, ChevronRight, Pencil, Plus, RotateCcw, Search } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ClientDetailDrawer } from "@/components/clients/client-detail-drawer";
 import { ClientDialog } from "@/components/clients/client-dialog";
@@ -20,6 +21,7 @@ import { OnboardingScreen } from "@/components/company/onboarding-screen";
 import { ClientsScreenSkeleton } from "@/components/ui/screen-skeleton";
 import type { ClientRecord, InvoiceRecord } from "@/lib/domain/billing";
 import { formatMoneyCents } from "@/lib/domain/money";
+import { formatPluralCount } from "@/lib/i18n/plural";
 import { useBilling } from "@/lib/workspace/billing-store";
 import { useWorkspace } from "@/lib/workspace/store";
 
@@ -44,7 +46,19 @@ function filterClients(
   });
 }
 
-function ClientCardActions({
+function buildClientsUrl(q: string, archived: boolean): string {
+  const params = new URLSearchParams();
+  if (q.length > 0) {
+    params.set("q", q);
+  }
+  if (archived) {
+    params.set("archived", "1");
+  }
+  const qs = params.toString();
+  return qs.length > 0 ? `/clients?${qs}` : "/clients";
+}
+
+function ClientRowActions({
   client,
   onEdit,
   onToggleArchive,
@@ -54,11 +68,11 @@ function ClientCardActions({
   readonly onToggleArchive: () => void;
 }) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="relative z-10 flex items-center gap-1.5">
       <Button
         aria-label={`Edit ${client.name}`}
         onClick={onEdit}
-        className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+        className="activo-focusable inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] sm:h-8 sm:w-8"
       >
         <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
       </Button>
@@ -66,7 +80,7 @@ function ClientCardActions({
         <Button
           aria-label={`Restore ${client.name}`}
           onClick={onToggleArchive}
-          className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+          className="activo-focusable inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] sm:h-8 sm:w-8"
         >
           <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
         </Button>
@@ -74,7 +88,7 @@ function ClientCardActions({
         <AlertDialog>
           <AlertDialogTrigger
             aria-label={`Archive ${client.name}`}
-            className="activo-focusable inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)]"
+            className="activo-focusable inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)] sm:h-8 sm:w-8"
           >
             <Archive aria-hidden="true" className="h-3.5 w-3.5" />
           </AlertDialogTrigger>
@@ -100,11 +114,15 @@ function ClientCardActions({
           </AlertDialogContent>
         </AlertDialog>
       )}
+      <ChevronRight
+        aria-hidden="true"
+        className="h-4 w-4 shrink-0 text-[var(--text-secondary)]"
+      />
     </div>
   );
 }
 
-function ClientCard({
+function ClientDirectoryRow({
   client,
   clientInvoices,
   currency,
@@ -122,53 +140,43 @@ function ClientCard({
   const spendCents = clientInvoices
     .filter((i) => i.status !== "void")
     .reduce((sum, i) => sum + i.totalCents, 0);
+  const contactText = [client.phone, client.email].filter(Boolean).join(", ");
 
   return (
-    <article className="activo-card flex flex-col justify-between gap-3 p-4">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <Button
-            onClick={onInspect}
-            className="activo-focusable h-auto truncate border-0 bg-transparent p-0 text-left text-sm font-semibold hover:bg-transparent hover:text-[var(--accent-primary)]"
-          >
-            {client.name}
-          </Button>
-          <div className="mt-1 space-y-0.5 text-xs text-[var(--text-secondary)]">
-            {client.phone !== undefined && (
-              <p className="flex items-center gap-1.5">
-                <Phone aria-hidden="true" className="h-3 w-3" />
-                <a href={`tel:${client.phone}`}>{client.phone}</a>
-              </p>
-            )}
-            {client.email !== undefined && (
-              <p className="flex items-center gap-1.5 truncate">
-                <Mail aria-hidden="true" className="h-3 w-3 shrink-0" />
-                <a href={`mailto:${client.email}`} className="truncate">
-                  {client.email}
-                </a>
-              </p>
-            )}
-          </div>
-        </div>
-        <ClientCardActions
-          client={client}
-          onEdit={onEdit}
-          onToggleArchive={onToggleArchive}
-        />
-      </div>
-      <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-xs">
-        <span className="text-[var(--text-secondary)]">
-          {clientInvoices.length} {clientInvoices.length === 1 ? "invoice" : "invoices"}
-        </span>
-        <span className="font-mono font-semibold tabular-nums">
+    <li className="activo-list-row activo-row-interactive relative flex min-h-[56px] items-center justify-between gap-3 px-4 py-3">
+      <button
+        type="button"
+        onClick={onInspect}
+        aria-label={`View details for ${client.name}`}
+        className="activo-focusable min-w-0 flex-1 text-left after:absolute after:inset-0"
+      >
+        <p className="wrap-anywhere text-sm font-semibold text-[var(--text-primary)]">
+          {client.name}
+        </p>
+        {contactText.length > 0 && (
+          <p className="wrap-anywhere text-xs text-[var(--text-secondary)]">
+            {contactText}
+          </p>
+        )}
+      </button>
+      <div className="hidden shrink-0 text-right sm:block">
+        <p className="font-mono text-sm font-medium tabular-nums">
           {formatMoneyCents(spendCents, currency)}
-        </span>
+        </p>
+        <p className="text-xs text-[var(--text-secondary)]">
+          {formatPluralCount(clientInvoices.length, "invoice", "invoices")}
+        </p>
       </div>
-    </article>
+      <ClientRowActions
+        client={client}
+        onEdit={onEdit}
+        onToggleArchive={onToggleArchive}
+      />
+    </li>
   );
 }
 
-function ClientsGrid({
+function ClientsList({
   clients,
   invoices,
   currency,
@@ -191,9 +199,9 @@ function ClientsGrid({
     );
   }
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="activo-card divide-y divide-[var(--border-subtle)] overflow-hidden">
       {clients.map((client) => (
-        <ClientCard
+        <ClientDirectoryRow
           key={client.id}
           client={client}
           clientInvoices={invoices.filter((inv) => inv.clientId === client.id)}
@@ -203,7 +211,7 @@ function ClientsGrid({
           onToggleArchive={() => onToggleArchive(client)}
         />
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -227,10 +235,11 @@ function ClientsSearchBar({
         />
         <Input
           aria-label="Search clients"
+          autoComplete="off"
           value={search}
           onValueChange={onSearch}
           placeholder="Search by name, phone, or email…"
-          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+          className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] sm:text-sm"
         />
       </div>
       <Button onClick={onToggleArchived} className="activo-btn-secondary h-10 text-xs">
@@ -241,11 +250,13 @@ function ClientsSearchBar({
 }
 
 export function ClientsScreen() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { hydrated, activeCompany } = useWorkspace();
   const { clients, invoices, createClient, updateClient, setClientArchived } =
     useBilling();
-  const [search, setSearch] = useState("");
-  const [showArchived, setShowArchived] = useState(false);
+  const search = searchParams.get("q") ?? "";
+  const showArchived = searchParams.get("archived") === "1";
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingClient, setEditingClient] = useState<ClientRecord | null>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
@@ -268,36 +279,32 @@ export function ClientsScreen() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 id="clients-heading" className="text-2xl font-semibold tracking-tight">Clients</h1>
-          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">{activeCount} active clients</p>
+          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+            {formatPluralCount(activeCount, "active client", "active clients")}
+          </p>
         </div>
         <Button onClick={() => { setEditingClient(null); setDialogOpen(true); }} className="activo-btn-primary">
           <Plus aria-hidden="true" className="h-4 w-4" />
           <span>Add Client</span>
         </Button>
       </header>
-
       <ClientsSearchBar
         search={search}
         showArchived={showArchived}
-        onSearch={setSearch}
-        onToggleArchived={() => setShowArchived((prev) => !prev)}
+        onSearch={(q) => router.replace(buildClientsUrl(q, showArchived))}
+        onToggleArchived={() => router.replace(buildClientsUrl(search, !showArchived))}
       />
-
-      <ClientsGrid
+      <ClientsList
         clients={filtered}
         invoices={invoices}
         currency={activeCompany.currency}
         onInspect={setSelectedClientId}
-        onEdit={(client) => {
-          setEditingClient(client);
-          setDialogOpen(true);
-        }}
+        onEdit={(client) => { setEditingClient(client); setDialogOpen(true); }}
         onToggleArchive={(client) => {
           setClientArchived(client.id, !client.archived);
           toast.success(client.archived ? "Client restored." : "Client archived.");
         }}
       />
-
       {dialogOpen && (
         <ClientDialog
           key={editingClient?.id ?? "new"}

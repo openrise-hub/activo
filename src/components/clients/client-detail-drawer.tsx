@@ -53,8 +53,8 @@ function ClientContactSection({ client }: { readonly client: ClientRecord }) {
 function ClientInvoiceHistory({ invoices }: { readonly invoices: readonly InvoiceRecord[] }) {
   return (
     <div>
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-        Invoice History
+      <h3 className="text-xs font-semibold text-[var(--text-secondary)]">
+        Invoice history
       </h3>
       {invoices.length === 0 ? (
         <p className="mt-2 text-xs text-[var(--text-secondary)]">
@@ -124,15 +124,15 @@ export function ClientDetailDrawer({
         <div className="mt-5 min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain">
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-3">
-              <p className="text-[0.6875rem] uppercase tracking-wide text-[var(--text-secondary)]">
-                Total Spend
+              <p className="text-xs text-[var(--text-secondary)]">
+                Total spend
               </p>
               <p className="mt-1 font-mono text-base font-semibold tabular-nums">
                 {formatMoneyCents(totalSpendCents, currency)}
               </p>
             </div>
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-3">
-              <p className="text-[0.6875rem] uppercase tracking-wide text-[var(--text-secondary)]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Invoices
               </p>
               <p className="mt-1 font-mono text-base font-semibold tabular-nums">
