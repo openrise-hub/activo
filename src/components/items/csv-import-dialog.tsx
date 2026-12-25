@@ -19,6 +19,7 @@ import {
   type ValidatedItemPayload,
 } from "@/lib/domain/inventory";
 import { formatMoneyCents } from "@/lib/domain/money";
+import { formatPluralCount } from "@/lib/i18n/plural";
 
 interface CsvImportDialogProps {
   readonly open: boolean;
@@ -54,9 +55,9 @@ function CsvPreviewPanel({
   return (
     <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 p-3.5 text-xs">
       <p className="font-semibold">
-        Ready to import {preview.validRows.length} items
+        Ready to import {formatPluralCount(preview.validRows.length, "item", "items")}
         {preview.rowErrors.length > 0
-          ? ` (${preview.rowErrors.length} rows skipped)`
+          ? ` (${formatPluralCount(preview.rowErrors.length, "row", "rows")} skipped)`
           : ""}
       </p>
       {preview.validRows.slice(0, 5).map((row) => (
@@ -177,7 +178,7 @@ export function CsvImportDialog({
               value={csvText}
               onValueChange={setCsvText}
               placeholder="name,sku,category,unit,sale_price,low_stock_threshold…"
-              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2.5 font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2.5 font-mono text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] sm:text-xs"
             />
           </Field>
 

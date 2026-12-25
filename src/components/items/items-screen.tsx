@@ -137,7 +137,7 @@ export function ItemsScreen() {
     return <OnboardingScreen redirectToHome={false} />;
   }
   const replaceQuery = (patch: { q?: string; category?: string; status?: StockFilter }) =>
-    router.replace(buildItemsUrl(searchParams.toString(), patch));
+    router.replace(buildItemsUrl(searchParams.toString(), patch), { scroll: false });
 
   return (
     <section aria-labelledby="items-heading" className="space-y-5">

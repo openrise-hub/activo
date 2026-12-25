@@ -94,11 +94,12 @@ function DraftLineRow({
             aria-label={`Quantity for ${line.itemName}`}
             type="number"
             inputMode="numeric"
+            autoComplete="off"
             min="1"
             max={line.availableStock}
             value={String(line.quantity)}
             onValueChange={(v) => onChangeQty(Math.max(1, Number(v) || 1))}
-            className="h-8 w-16 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-right font-mono tabular-nums"
+            className="h-9 w-16 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 text-right font-mono text-base tabular-nums sm:h-8 sm:text-sm"
           />
           <Button
             aria-label={`Remove ${line.itemName}`}
@@ -189,7 +190,7 @@ export function LineItemsEditor({
           className="activo-btn-secondary h-10 shrink-0 px-3"
         >
           <Plus aria-hidden="true" className="h-4 w-4" />
-          <span>Add</span>
+          <span>Add Line</span>
         </Button>
       </div>
       {lines.length > 0 && (

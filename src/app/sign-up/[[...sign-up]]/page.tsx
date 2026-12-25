@@ -18,7 +18,7 @@ export default function SignUpPage() {
             creating accounts.
           </p>
           <Link href="/" className="activo-btn-secondary mt-6 inline-flex">
-            Back to Setup Guide
+            Back to Dashboard
           </Link>
         </div>
       </main>

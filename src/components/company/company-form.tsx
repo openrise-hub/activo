@@ -3,7 +3,6 @@
 import { Button } from "@ui-sdk/react/button";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldLabel,
 } from "@ui-sdk/react/field";
@@ -54,7 +53,7 @@ const DEFAULT_DRAFT: CompanyFormDraft = {
 };
 
 const INPUT_CLASS =
-  "h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]";
+  "h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] sm:text-sm";
 
 function buildInitialDraft(company?: CompanyRecord): CompanyFormDraft {
   if (company === undefined) {
@@ -254,6 +253,7 @@ function CompanyReceiptFields({
           <Input
             value={draft.taxId}
             onValueChange={(value) => onFieldChange("taxId", value)}
+            autoComplete="off"
             spellCheck={false}
             placeholder="e.g. J-12345678-9…"
             className={`${INPUT_CLASS} font-mono`}
@@ -284,9 +284,6 @@ function CompanyReceiptFields({
             placeholder="e.g. Main Street, Local Co-op Plaza…"
             className={INPUT_CLASS}
           />
-          <FieldDescription className="mt-1 text-xs text-[var(--text-secondary)]">
-            Appears on printed and shared receipts.
-          </FieldDescription>
         </Field>
       </div>
     </div>
