@@ -17,7 +17,6 @@ export function DesktopSidebar() {
       aria-label="Primary navigation"
       className={clsx(
         "no-print hidden shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] md:flex",
-        "transition-[width] duration-200 ease-[var(--ease-out)]",
         sidebarCollapsed ? "w-[4.5rem]" : "w-60"
       )}
     >
@@ -67,7 +66,7 @@ export function DesktopSidebar() {
               aria-current={active ? "page" : undefined}
               title={sidebarCollapsed ? label : undefined}
               className={clsx(
-                "activo-focusable flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium",
+                "activo-focusable flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium",
                 "transition-colors duration-150 ease-[var(--ease-out)]",
                 sidebarCollapsed && "justify-center px-0",
                 active
@@ -87,7 +86,7 @@ export function DesktopSidebar() {
           <Button
             aria-label={messages.shell.expandSidebar}
             onClick={toggleSidebar}
-            className="activo-focusable flex h-10 w-full items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+            className="activo-focusable flex h-11 w-full items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
           >
             <PanelLeftOpen aria-hidden="true" className="h-4 w-4" />
           </Button>
